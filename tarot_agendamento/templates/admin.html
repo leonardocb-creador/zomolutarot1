@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Área Admin</title>
+</head>
+<body>
+    <h1>Admin - Agendamentos</h1>
+    <a href="{{ url_for('logout') }}">Sair</a>
+
+    {% if agendamentos %}
+        <table border="1" cellpadding="5" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Mensagem</th>
+                    <th>Enviar Mensagem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ag, idx in agendamentos|enumerate %}
+                    <tr>
+                        <td>{{ ag.nome }}</td>
+                        <td>{{ ag.email }}</td>
+                        <td>{{ ag.data.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ ag.horario.strftime('%H:%M') }}</td>
+                        <td>{{ ag.mensagem }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin') }}">
+                                <input type="hidden" name="agendamento_id" value="{{ idx }}">
+                                <input type="text" name="mensagem" placeholder="Mensagem para {{ ag.nome }}" required>
+                                <button type="submit">Enviar</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Nenhum agendamento ainda.</p>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul>
+          {% for category, message in messages %}
+            <li style="color: {% if category == 'danger' %}red{% elif category == 'success' %}green{% else %}black{% endif %};">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+</body>
+</html>
